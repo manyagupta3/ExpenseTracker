@@ -9,6 +9,7 @@ const amountEl = document.getElementById("amount");
 let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
 
 updateTransactionList();
+updateSummary();
 
 transactionFormEl.addEventListener("submit", addTransaction);
 
@@ -28,7 +29,7 @@ function addTransaction(e) {
   localStorage.setItem("transactions", JSON.stringify(transactions));
 
   updateTransactionList();
-  //updateSummary();
+  updateSummary();
 
   transactionFormEl.reset();
 }
@@ -72,18 +73,24 @@ function createTransactionElement(transaction) {
 function removeTransaction(id) {
   transactions = transactions.filter((transactions) => transactions.id !== id);
 
-  localStorage.setItem(transactions, JSON.stringify(transactions));
+  localStorage.setItem("transactions", JSON.stringify(transactions));
   updateTransactionList();
 }
 
 function updateSummary() {
   const income = transactions.filter((transactions) => transactions.amount > 0);
-  transactions.reduce((acc, transactions) => acc + transactions.amount, 0);
+  const totalIncome = income.reduce(
+    (acc, transactions) => acc + transactions.amount,
+    0,
+  );
 
   const expenses = transactions.filter(
     (transactions) => transactions.amount < 0,
   );
-  transactions.reduce((acc, transactions) => acc + transactions.amount, 0);
+  const totalExpenses = expenses.reduce(
+    (acc, transactions) => acc + transactions.amount,
+    0,
+  );
 
   const balance = transactions.reduce(
     (acc, transactions) => acc + transactions.amount,
@@ -91,8 +98,8 @@ function updateSummary() {
   );
 
   balanceEl.textContent = formatCurrency(balance);
-  incomeAmountEl.textContent = formatCurrency(income);
-  expenseAmountEl.textContent = formatCurrency(expenses);
+  incomeAmountEl.textContent = formatCurrency(totalIncome);
+  expenseAmountEl.textContent = formatCurrency(Math.abs(totalExpenses));
 }
 
 function formatCurrency(amount) {
