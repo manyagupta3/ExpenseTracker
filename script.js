@@ -8,12 +8,16 @@ const amountEl = document.getElementById("amount");
 
 let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
 
+updateTransactionList();
+
 transactionFormEl.addEventListener("submit", addTransaction);
 
 function addTransaction(e) {
   e.preventDefault();
   const description = descriptionEl.value.trim();
-  const amount = parseInt(amountEl.value);
+  const amount = Number(amountEl.value);
+
+  if (!description || !Number.isFinite(amount) || amount === 0) return;
 
   transactions.push({
     id: Date.now(),
@@ -44,12 +48,56 @@ function createTransactionElement(transaction) {
   li.classList.add("transaction");
   li.classList.add(transaction.amount > 0 ? "income" : "expense");
 
-  li.innerHTML = `
-    <span>${transaction.description}</span>
-    <span>${transaction.amount}
-    <button class="delete-bin" onclick="removeTransaction(${transaction.id})">x</button>
-    </span>
-    `;
+  const description = document.createElement("span");
+  description.textContent = transaction.description;
+
+  const details = document.createElement("span");
+  details.textContent = `${transaction.amount} `;
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "delete-bin";
+  deleteButton.type = "button";
+  deleteButton.textContent = "x";
+  deleteButton.setAttribute("aria-label", `Delete ${transaction.description}`);
+  deleteButton.addEventListener("click", () =>
+    removeTransaction(transaction.id),
+  );
+  details.appendChild(deleteButton);
+
+  li.append(description, details);
 
   return li;
+}
+
+function removeTransaction(id) {
+  transactions = transactions.filter((transactions) => transactions.id !== id);
+
+  localStorage.setItem(transactions, JSON.stringify(transactions));
+  updateTransactionList();
+}
+
+function updateSummary() {
+  const income = transactions.filter((transactions) => transactions.amount > 0);
+  transactions.reduce((acc, transactions) => acc + transactions.amount, 0);
+
+  const expenses = transactions.filter(
+    (transactions) => transactions.amount < 0,
+  );
+  transactions.reduce((acc, transactions) => acc + transactions.amount, 0);
+
+  const balance = transactions.reduce(
+    (acc, transactions) => acc + transactions.amount,
+    0,
+  );
+
+  balanceEl.textContent = formatCurrency(balance);
+  incomeAmountEl.textContent = formatCurrency(income);
+  expenseAmountEl.textContent = formatCurrency(expenses);
+}
+
+function formatCurrency(amount) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+  }).format(amount);
 }
