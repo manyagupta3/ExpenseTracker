@@ -11,6 +11,7 @@ A lightweight web application for tracking personal expenses and income. Add tra
 **Desktop View**
 ![Desktop](screenshots/preview1.png)
 **Mobile View**
+
 ![Mobile](screenshots/mobile.png)
 
 ## Features
